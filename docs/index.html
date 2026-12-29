@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer churn: who will leave, and who is worth keeping?</title>
+<meta name="description" content="A machine learning model that predicts which telecom customers will leave, explains why, and works out who is worth a retention offer. Try it in your browser.">
+<meta property="og:title" content="Who will leave, and who is worth keeping?">
+<meta property="og:description" content="An interactive customer churn model: statistics, machine learning and a cost-based decision rule.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='5' cy='8' r='4' fill='%2384b9f3'/><circle cx='12' cy='8' r='3' fill='%23f47230'/></svg>">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <h1>Who will leave, and who is worth keeping?</h1>
+  <div class="intro">
+    <p>I trained a model on 5,634 telecom customers, then asked it to rank 1,409 it had never seen. Each dot is one of them, ordered by predicted risk. Orange dots are the people who really left.</p>
+    <p class="links"><a class="button" href="#try">Try the model</a> <a href="https://github.com/Archikachhadiya/customer-churn-prediction">See the code on GitHub</a></p>
+  </div>
+</header>
+
+<figure class="wrap field">
+  <div class="legend"><span><i class="dot stayed"></i>Stayed</span><span><i class="dot left"></i>Left</span></div>
+  <div class="canvas-box"><canvas id="field" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
+  <div class="ends"><span>Lowest predicted risk</span><span>Highest predicted risk</span></div>
+  <figcaption id="field-caption"></figcaption>
+</figure>
+
+<main>
+<section id="try" class="band">
+  <div class="wrap">
+    <h2>Try it on a customer</h2>
+    <p class="lead">Describe someone and the model scores them as you go. It runs in your browser, so nothing you enter is sent anywhere.</p>
+    <div class="presets"><span>Start from</span>
+      <button type="button" data-preset="new">New and flexible</button>
+      <button type="button" data-preset="middle">Settling in</button>
+      <button type="button" data-preset="loyal">Long-time customer</button>
+    </div>
+    <div class="tool">
+      <form id="form" autocomplete="off">
+        <label class="range"><span>Time as a customer</span><output id="tenure-out"></output>
+          <input type="range" name="tenure" min="0" max="72" value="3"></label>
+        <fieldset><legend>Contract</legend><div class="seg" data-name="Contract" data-options="Month-to-month:Monthly|One year:One year|Two year:Two years"></div></fieldset>
+        <fieldset><legend>Internet</legend><div class="seg" data-name="InternetService" data-options="Fiber optic:Fiber|DSL:DSL|No:None"></div></fieldset>
+        <fieldset id="addons"><legend>Internet add-ons</legend><div class="checks" data-checks="OnlineSecurity:Online security|OnlineBackup:Online backup|DeviceProtection:Device protection|TechSupport:Tech support|StreamingTV:Streaming TV|StreamingMovies:Streaming movies"></div></fieldset>
+        <fieldset><legend>Phone</legend><div class="seg" data-name="phone" data-options="none:None|one:One line|many:Several lines"></div></fieldset>
+        <label class="select"><span>Pays by</span><select name="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></label>
+        <fieldset><legend>About them</legend><div class="checks" data-checks="PaperlessBilling:Paperless billing|SeniorCitizen:Senior citizen|Partner:Has a partner|Dependents:Has dependents"></div>
+        <div class="seg" data-name="gender" data-options="Female:Female|Male:Male"></div></fieldset>
+      </form>
+      <div class="result">
+        <p class="risk-label">Chance of leaving</p>
+        <p class="risk" id="risk" aria-live="polite">&nbsp;</p>
+        <div class="scale" aria-hidden="true"><div class="scale-strip" id="strip"></div><div class="pin" id="pin"></div></div>
+        <p id="rank" class="rank"></p>
+        <h3>What moves this prediction</h3>
+        <p class="note">Percentage points, compared with typical customers</p>
+        <div id="drivers" class="drivers"></div>
+        <div class="offer">
+          <h3 id="verdict"></h3>
+          <p id="offer-why"></p>
+          <details><summary>Change the offer</summary>
+            <label class="range"><span>Cost of the offer</span><output id="cost-out"></output><input type="range" id="cost" min="5" max="200" step="5" value="50"></label>
+            <label class="range"><span>Would-be leavers it keeps</span><output id="save-out"></output><input type="range" id="save" min="5" max="50" step="5" value="20"></label>
+            <label class="range"><span>Extra months they stay</span><output id="months-out"></output><input type="range" id="months" min="3" max="36" value="12"></label>
+            <p class="note">These are illustrative assumptions, not measured from the data.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div class="prose">
+    <h2>Contracts and tenure matter most</h2>
+    <p>A logistic regression separates each factor from the others. Customers on a two-year contract have about <strong>75% lower odds</strong> of leaving than those paying monthly. Fiber customers have <strong>2.3 times</strong> the odds of DSL customers.</p>
+    <p>This shows association, not cause. People who sign long contracts may already be the loyal ones.</p>
+    <p>Gender and phone service showed no significant link in separate tests, after correcting for running 18 of them.</p>
+  </div>
+  <figure>
+    <h3>Odds of leaving, all else equal</h3>
+    <div class="legend"><span><i class="dot left"></i>Raises the odds</span><span><i class="dot lowers"></i>Lowers the odds</span><span><i class="dot unclear"></i>Not clear</span></div>
+    <div id="odds" class="odds"></div>
+    <figcaption>Odds ratios with 95% confidence intervals, on a log scale. 1 means no difference.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap split flip">
+  <figure>
+    <h3>Predicted and actual churn</h3>
+    <div id="calibration"></div>
+    <figcaption>Unseen customers in ten equal groups, from lowest to highest risk.</figcaption>
+  </figure>
+  <div class="prose">
+    <h2>The probabilities hold up</h2>
+    <p>The offer decision multiplies the probability by money, so the number itself has to be right, not only the order. Across ten risk groups, predictions are off by <strong>2.5 points</strong> on average.</p>
+    <p>If you pick one customer who left and one who stayed, the model ranks the leaver higher <strong>84%</strong> of the time (95% confidence interval 82% to 86%).</p>
+    <table>
+      <caption>Models compared by 10-fold cross-validation</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">ROC AUC</th><th scope="col">Log loss</th></tr></thead>
+      <tbody id="models"></tbody>
+    </table>
+    <p class="note">The top three are nearly tied. I used the simplest one within one standard error of the best log loss.</p>
+  </div>
+</section>
+
+<section class="wrap split last">
+  <div class="prose">
+    <h2>What I'd do next</h2>
+    <p>High risk is not the same as persuadable. The decision rule assumes an offer works equally well on everyone, and only a randomised trial could show who it really changes.</p>
+    <p>The data is also a single snapshot of a sample dataset from IBM, so I can't show how the model would hold up over time or at a real company.</p>
+  </div>
+  <div class="prose built">
+    <h3>How it's built</h3>
+    <p>Python, scikit-learn and statsmodels for the analysis, FastAPI for the prediction service, and automated tests on every change. This page runs the same 400-tree random forest in JavaScript, tested to match the Python predictions.</p>
+    <p><a href="https://github.com/Archikachhadiya/customer-churn-prediction">Read the code and full method</a></p>
+    <p class="note">Data: <a href="https://github.com/IBM/telco-customer-churn-on-icp4d">IBM Telco Customer Churn</a>, Apache 2.0.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>

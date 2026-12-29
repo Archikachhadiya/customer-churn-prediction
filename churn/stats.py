@@ -9,6 +9,9 @@ from statsmodels.stats.multitest import multipletests
 
 from churn.data import CATEGORICAL, NUMERIC, TARGET
 
+SERVICES = ["MultipleLines", "InternetService", "OnlineSecurity", "OnlineBackup",
+            "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies"]  # fmt: skip
+
 # MonthlyCharges is excluded: it is a near-deterministic function of the services bought
 # (see charge_r_squared), so its coefficient could not be separated from theirs.
 LOGIT_FORMULA = (
@@ -76,7 +79,5 @@ def odds_ratios(df: pd.DataFrame) -> pd.DataFrame:
 
 def charge_r_squared(df: pd.DataFrame) -> float:
     """How much of MonthlyCharges is explained by the services a customer buys?"""
-    services = ["MultipleLines", "InternetService", "OnlineSecurity", "OnlineBackup",
-                "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies"]  # fmt: skip
-    x, y = pd.get_dummies(df[services]), df["MonthlyCharges"]
+    x, y = pd.get_dummies(df[SERVICES]), df["MonthlyCharges"]
     return float(LinearRegression().fit(x, y).score(x, y))

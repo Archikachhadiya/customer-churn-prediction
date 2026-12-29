@@ -4,9 +4,11 @@
 
 Which telecom customers will leave, why, and who is worth a retention offer? This project answers
 all three with statistical inference, a calibrated machine learning model, and a cost-based
-decision rule, served through a REST API and an interactive app.
+decision rule, served through a REST API, an interactive website and a Streamlit app.
 
-![Demo app](reports/app.png)
+**[Try the live demo](https://archikachhadiya.github.io/customer-churn-prediction/)**
+
+[![Live demo](reports/site.png)](https://archikachhadiya.github.io/customer-churn-prediction/)
 
 ## Results
 
@@ -68,6 +70,7 @@ Needs Python 3.13.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m churn.train          # full analysis, writes reports/ and models/
+python -m churn.export_site    # rebuild the website data in docs/
 streamlit run app.py           # interactive demo
 uvicorn churn.api:app          # REST API, docs at http://localhost:8000/docs
 pytest                         # tests
@@ -82,6 +85,8 @@ pytest                         # tests
 | `churn/model.py` | Candidates, selection, evaluation, explanations |
 | `churn/policy.py` | Who to contact, and what it earns |
 | `churn/api.py`, `app.py` | FastAPI service and Streamlit demo |
+| `docs/` | The website; `forest.js` runs the same model in the browser |
+| `churn/export_site.py` | Exports the model and results for the website |
 | `churn/train.py` | Runs everything and writes `reports/` |
 
 ## Limitations
@@ -96,4 +101,4 @@ pytest                         # tests
 ## Data
 
 [IBM Telco Customer Churn](https://github.com/IBM/telco-customer-churn-on-icp4d), Apache 2.0
-([license](data/LICENSE)).
+([license](data/LICENSE)). Website fonts: Bricolage Grotesque and Figtree, SIL Open Font License.
