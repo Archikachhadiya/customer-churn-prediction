@@ -1,0 +1,31 @@
+{
+  "selected_model": "Random forest",
+  "n_train": 5634,
+  "n_test": 1409,
+  "churn_rate_test": 0.2654364797728886,
+  "monthly_charge_r2_from_services": 0.9988364163966932,
+  "test": {
+    "roc_auc": {
+      "value": 0.8414683923635331,
+      "ci_low": 0.8180038452244741,
+      "ci_high": 0.862496537805579
+    },
+    "pr_auc": {
+      "value": 0.6452701037701132,
+      "ci_low": 0.5910498224305081,
+      "ci_high": 0.695631493894351
+    },
+    "brier": {
+      "value": 0.13709750669787643,
+      "ci_low": 0.12725020323038513,
+      "ci_high": 0.14703570371863597
+    },
+    "calibration_error": 0.024646909344561818
+  },
+  "roc_auc_difference": {
+    "versus": "Gradient boosting",
+    "value": -0.004564829884522892,
+    "ci_low": -0.009718941634733361,
+    "ci_high": 0.0004109489033098124
+  }
+}
