@@ -1,6 +1,6 @@
 # Customer churn: prediction, inference and targeting
 
-[![CI](https://github.com/archikachhadiya/aiproject-1/actions/workflows/ci.yml/badge.svg)](https://github.com/archikachhadiya/aiproject-1/actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 Which telecom customers will leave, why, and who is worth a retention offer? This project answers
 all three with statistical inference, a calibrated machine learning model, and a cost-based
